@@ -1,1 +1,0 @@
-This section contains details of the scripts provided by VizUTM.
