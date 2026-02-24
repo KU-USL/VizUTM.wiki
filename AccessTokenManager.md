@@ -1,0 +1,2 @@
+# Description
+This class is used to contact Passport and obtain `access_tokens` and is responsible for handling user credentials. It will keep access tokens up to date and also contains functions for obtaining access tokens directly if needed. 
