@@ -1,2 +1,13 @@
 # Docs
 - [[Home]]
+- Scripting Reference
+	- [[APIEnv]]
+	- [[AccessTokenManager]]
+	- [[ArgonAPI]]
+	- [[CoroutineUtility]]
+	- [[FlightDeclaration]]
+	- [[FlightDeclarationManager]]
+	- [[Geofence]]
+	- [[GeofenceManager]]
+	- [[RID]]
+	- [[RIDManager]]
