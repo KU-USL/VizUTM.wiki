@@ -1,6 +1,13 @@
 # Introduction
 VizUTM can be set up and developed without a live UTM backend. If this is the case, there is no need to configure the environment variables. 
 
+# Creating the Project
+Create a new Universal 3D (URP) project from Unity Hub. 
+You need to then configure the layers in the project. Find the layers drop-down in the top right corner of the editor and choose `Edit layers...`. Add the following layers:
+- User Layer 10: Drone
+- User Layer 11: Geofence
+- User Layer 12: FlightDeclaration
+
 # Configuring the Scene
 VizUTM was designed with a general 5-step workflow in mind (see [[Architecture and Implementation]] for more info.):
 1. Obtain the data from Argon
@@ -42,12 +49,62 @@ The environment variables for the API calls are stored in [[APIEnv]]. To make AP
 [[AccessTokenManager]] currently supports only the CC flow. 
 
 ## Testing the Scene
-With the scene configured and the 
+With the scene configured and the environment variables set, you can run the scene. 
 
 # Cache Mode
 This section covers the setup to run the scene with sample data. 
-# Triggering the Sample
- To set the location for VizUTM's built-in DT sample, set the coordinates as follows:
+## Calling the Sample
+Create a new script `GameManager` and copy and paste the code into it. 
+```C#
+using UnityEngine;
+
+public class GameManager : MonoBehaviour
+{
+    public GeofenceManager GeofenceManager;
+    public FlightDeclarationManager FlightDeclarationManager;
+
+    void OnEnable()
+    {
+        // Auto-assign if not set in Inspector
+        if (GeofenceManager == null)
+        {
+            GeofenceManager = FindObjectOfType<GeofenceManager>();
+        }
+
+        if (FlightDeclarationManager == null)
+        {
+            FlightDeclarationManager = FindObjectOfType<FlightDeclarationManager>();
+        }
+
+        // Call SpawnCachedData() on each, if found
+        if (GeofenceManager != null)
+        {
+            GeofenceManager.SpawnCachedData();
+        }
+        else
+        {
+            Debug.LogWarning("No GeofenceManager found in the scene.");
+        }
+
+        if (FlightDeclarationManager != null)
+        {
+            FlightDeclarationManager.SpawnCachedData();
+        }
+        else
+        {
+            Debug.LogWarning("No FlightDeclarationManager found in the scene.");
+        }
+    }
+}
+```
+
+Add this script as a component to the `GameManager` Game Object in the scene. Disable the `AccessTokenManager` component in the `GameManager` Game Object. 
+
+## Setting the Location
+To set the location for VizUTM's built-in DT sample, set the coordinates as follows:
 - **Latitude:** 41.8875
 - **Longitude:** -87.63398
 - **Height:** 700
+
+## Testing the Scene
+Run the scene in play mode, and the digital twins will be displayed through the city. 
