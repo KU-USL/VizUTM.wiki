@@ -26,8 +26,8 @@ This covers steps 1-4 in the general workflow. To complete step 5, we must add a
 This will add a Cesium Georeference object to the scene with a child object for the Google Photorealistic 3D tiles. You can set the location being displayed by selecting `CesiumGeoreference` and then adjusting the Origin to your Lat, Long, and Height from the Inspector. 
 
 With the scene configured, there are two ways to proceed with running the scene:
-1. [Live Mode](#-Live-Mode)
-2. [Cache Mode](#-Cache-Mode)
+1. [Live Mode](#live-mode)
+2. [Cache Mode](#cache-mode)
 
 # Live Mode
 This section covers the setup to run the scene with live data. 
