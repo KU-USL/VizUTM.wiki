@@ -2,7 +2,7 @@
 - [[Home]]
 - [[Installing the Plugin]]
 - [[Architecture and Implementation]]
-- [[Extending the Plugin]]
+- [[Extending VizUTM]]
 - Scripting Reference
 	- [[APIEnv]]
 	- [[AccessTokenManager]]
