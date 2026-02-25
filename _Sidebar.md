@@ -1,6 +1,8 @@
 # Docs
 - [[Home]]
 - [[Installing the Plugin]]
+- [[Architecture and Implementation]]
+- [[Extending the Plugin]]
 - Scripting Reference
 	- [[APIEnv]]
 	- [[AccessTokenManager]]
