@@ -1,6 +1,7 @@
 # Docs
 - [[Home]]
 - [[Installing the Plugin]]
+- [[Using VizUTM]]
 - [[Architecture and Implementation]]
 - [[Extending VizUTM]]
 - Scripting Reference
