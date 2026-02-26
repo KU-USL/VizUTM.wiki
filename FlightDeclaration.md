@@ -1,9 +1,5 @@
-# FlightDeclaration
-
 ## Description
-
 `FlightDeclaration` is a `MonoBehaviour` representing a single flight declaration:
-
 - Stores declaration metadata (time window, altitudes, approval info).
 - Parses the declared trajectory geometry from Argon.
 - Converts lat/lon into local coordinates.
@@ -11,58 +7,40 @@
 - Places the declaration in Cesium space via a globe anchor.
 
 ## Static Fields
-
-- `public static bool enableCylinderBuffer;`  
-  Controls which buffer visualization is shown:
+- `public static bool enableCylinderBuffer`: Controls which buffer visualization is shown:
   - When `true`, enables outer cylinders and hides slice volumes.
   - When `false`, hides outer cylinders and keeps slice volumes visible.
 
-- `public static GameObject cesiumGeoreference;`  
-  Shared reference to the `CesiumGeoreference` object.
+- `public static GameObject cesiumGeoreference`: Shared reference to the `CesiumGeoreference` object.
 
-## Public Fields (Data)
-
-- `public string type;`  
-  GeoJSON root `type`.
-
-- `public string featureType;`  
-  GeoJSON feature `type`.
-
-- `public GeoJSONGeometryType geometryType;`  
-  Parsed geometry type.
-
-- `public List<(double lat, double lon)> coordinates;`  
-  Flight path coordinates.
-
-- `public List<(double lat, double lon)> bounds;`  
-  Bounding box for the declaration.
-
-- `public float minAltitude;`  
-- `public float maxAltitude;`  
-
-- `public DateTime startDateTime;`  
-- `public DateTime endDateTime;`  
-
-- `public bool isApproved;`  
-- `public string originatingParty;`  
-- `public int typeOfOperation;`  
-- `public int state;`  
-- `public string approvedBy;`  
-- `public string submittedBy;`  
-
-- `public Guid id;`  
-  Unique declaration ID.
+## Public Fields (Flight Declaration GeoJSON Data)
+**GeoJSON**
+- `public string type`: GeoJSON root `type`.
+- `public string featureType`: GeoJSON feature `type`.
+- `public GeoJSONGeometryType geometryType`: Parsed geometry type.
+- `public List<(double lat, double lon)> coordinates`: Flight path coordinates.
+- `public List<(double lat, double lon)> bounds`: Bounding box for the declaration.
+**Altitude**
+- `public float minAltitude`  
+- `public float maxAltitude`  
+**Time Window**
+- `public DateTime startDateTime`  
+- `public DateTime endDateTime`  
+**Metadata**
+- `public bool isApproved`  
+- `public string originatingParty`  
+- `public int typeOfOperation`  
+- `public int state`  
+- `public string approvedBy`  
+- `public string submittedBy`  
+**Identifier**
+- `public Guid id`: Unique declaration ID.
 
 ## Public Fields (Visualization)
-
-- `public GameObject outerSpline;`  
-- `public GameObject innerSpline;`  
-
-- `public List<Vector2> splinePoints = new List<Vector2>();`  
-  Local path points in 2D (used to build splines).
-
-- `public List<List<Vector2>> polygons = new List<List<Vector2>>();`  
-  Polygons for “cake slice” volumes.
+- `public GameObject outerSpline`  
+- `public GameObject innerSpline`  
+- `public List<Vector2> splinePoints`: Local path points in 2D (used to build splines).
+- `public List<List<Vector2>> polygons`: Polygons for “cake slice” volumes.
 
 (Other spline containers, mesh renderers, colliders, etc. are internal implementation details.)
 
@@ -73,13 +51,10 @@
 Returns a summary of the declaration, including ID, altitudes, time window, and approval info.
 
 ## Static Factory
-
 ### `public static GameObject SpawnFlightDeclaration(JSONNode flightDeclarationJSON)`
-
 Creates and initializes a `FlightDeclaration` GameObject.
 
 Typical steps:
-
 1. Create a new GameObject (e.g. `"FlightDeclaration"`).
 2. Set its layer (e.g. `"FlightDeclaration"`).
 3. Add `FlightDeclaration` component.
@@ -93,7 +68,6 @@ Typical steps:
 7. Return the GameObject.
 
 ## Public Methods
-
 ### `public void FlightDeclarationUpdate(JSONNode flightDeclarationJSON)`
 
 Updates an existing declaration:
@@ -154,8 +128,9 @@ Visualization (cake slices):
   - Adds them as child GameObjects with a dedicated material (e.g. `TransparentPurple`).
 
 ## Usage Example
-
+```C#
     foreach (var node in JSON.Parse(response)["results"].AsArray)
     {
         GameObject fdGO = FlightDeclaration.SpawnFlightDeclaration(node);
     }
+```
