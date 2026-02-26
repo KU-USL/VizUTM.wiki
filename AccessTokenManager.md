@@ -1,9 +1,5 @@
-# AccessTokenManager
-
 ## Description
-
 `AccessTokenManager` is a `MonoBehaviour` that:
-
 - Obtains OAuth access tokens from Argon Passport using the **Client Credentials** flow.
 - Keeps the token refreshed before expiry.
 - Raises an event when the first valid token is obtained so other managers can start their update loops.
@@ -11,46 +7,24 @@
 Attach this script to a central GameObject (e.g. `GameManager`) that exists for the lifetime of the app.
 
 ## Events
-
-- `public static event Action AccessTokenObtained;`  
-  Invoked once when the first access token is successfully retrieved.  
-  Managers such as `GeofenceManager` and `FlightDeclarationManager` subscribe to this to start their polling loops.
+- `public static event Action AccessTokenObtained`: Invoked once when the first access token is successfully retrieved. Managers such as `GeofenceManager` and `FlightDeclarationManager` subscribe to this to start their polling loops.
 
 ## Properties
-
-- `public static string AccessToken { get; }`  
-  Returns the current access token if still valid. Returns `null` when expired, prompting callers to wait for a refresh.
+- `public static string AccessToken`: Returns the current access token if still valid. Returns `null` when expired, prompting callers to wait for a refresh.
 
 ## Fields
+- `private bool firstAccessToken`: Tracks whether this is the first successfully obtained token to gate the event. Default is `true`.
+- `private static string accessToken`: Backing storage for the current access token.
+- `private static string refreshToken`: Reserved for a refresh-token flow (not actively used).
+- `private static DateTime tokenExpiryDate`: UTC time at which the token is considered expired.
+- `private int bufferTime`: Seconds subtracted from the server’s `expires_in` value to refresh early. Default is `60`.
 
-- `private bool firstAccessToken = true;`  
-  Tracks whether this is the first successfully obtained token to gate the event.
-
-- `private static string accessToken;`  
-  Backing storage for the current access token.
-
-- `private static string refreshToken;`  
-  Reserved for a refresh-token flow (not actively used).
-
-- `private static DateTime tokenExpiryDate;`  
-  UTC time at which the token is considered expired.
-
-- `private int bufferTime = 60;`  
-  Seconds subtracted from the server’s `expires_in` value to refresh early.
-
-## Unity Messages
-
+## Functions
 ### `void Start()`
-
-- Called by Unity when the component is enabled.
-- Starts the token management coroutine:
-
-    StartCoroutine(AccessTokenLoopCCFlow());
+Called by Unity when the component is enabled. Starts the token management coroutine.
 
 ## Coroutines
-
 ### `IEnumerator AccessTokenLoopCCFlow()`
-
 Implements the **Client Credentials** token loop:
 
 1. Builds the token URL:
@@ -77,8 +51,9 @@ Implements the **Client Credentials** token loop:
    - Logs the error.
    - Immediately retries on next loop iteration.
 
-## Usage Example
-```
+## Usage Sample
+Provided is a sample for subscribing to the `AccessTokenObtained` event from your custom class. 
+```C#
     private void OnEnable()
     {
         AccessTokenManager.AccessTokenObtained += OnTokenReady;
