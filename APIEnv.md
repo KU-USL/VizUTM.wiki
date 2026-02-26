@@ -1,5 +1,3 @@
-# APIEnv
-
 ## Description
 
 `APIEnv` is a static configuration holder for all Argon-related endpoints and credentials used by `AccessTokenManager` and `ArgonAPI`.
