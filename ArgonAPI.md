@@ -1,83 +1,111 @@
 ## Description
+Centralised class for calling Argon’s REST endpoints, used by VizUTM managers (`GeofenceManager`, `FlightDeclarationManager`, `RIDManager`).
 
-`ArgonAPI` is a static helper that wraps HTTP calls to Argon endpoints:
+## Overall request pattern
+All three API calls (`GetAllGeofences`, `GetAllFlightDeclarations`, `GetRIDDataForGivenViewBoundingBox`) share the same structure:
 
-- Fetching geofences.
-- Fetching flight declarations.
-- Fetching RID display data.
-- Building query strings for date and view filters.
+1. **Public entry point:** Called by other scripts with `onSuccess`, `onError`, and optional `queryParameters`. Uses `CoroutineUtility.Instance.RunCoroutine(...)` to run a private coroutine from a static context. e.g. `GetAllGeofences` 
 
-It uses `AccessTokenManager.AccessToken` for bearer authentication and `CoroutineUtility` to run coroutines.
+2. **Access-token gate:** Private coroutine first checks `AccessTokenManager.AccessToken`. If `null`, logs `"No valid access token received from Access Token Manager"` and `yield break;`.
 
-## Geofence API
+3. **URL construction: **  
+   - Base: `APIEnv.argonURL`  
+   - Path: endpoint-specific segment  
+   - Optional query string: `queryParameters` (often produced by `QueryParser`).
+
+4. **UnityWebRequest GET**  
+   - `UnityWebRequest.Get(url)`  
+   - Headers:
+     - `Content-Type: application/json`
+     - `Authorization: "Bearer " + AccessTokenManager.AccessToken`
+
+5. **Async send + callback**  
+   - `yield return request.SendWebRequest();`  
+   - On `UnityWebRequest.Result.Success`:
+     - Logs `"Response: <body>"`.
+     - Invokes `onSuccess?.Invoke(request.downloadHandler.text);`.
+   - On error:
+     - Logs `"Error: <request.error>"`.
+     - Invokes `onError?.Invoke(request.error);` (if non-null).
+
+This pattern gives you a single, consistent way to add more Argon endpoints: create a public wrapper + private coroutine pair following the same steps.
+
+---
+
+## Public API
 
 ### `public static void GetAllGeofences(Action<string> onSuccess, Action<string> onError = null, string queryParameters = "")`
 
-Fetches geofences from Argon.
+Fetches **all geofences** from Argon.
 
-- **URL**  
+- **URL:**  
   `APIEnv.argonURL + "/geo_fence_ops/geo_fence" + queryParameters`
+- **Parameters:**
+  - `onSuccess` – called with the raw JSON response body when the request succeeds.
+  - `onError` – called with `request.error` when the request fails (optional).
+  - `queryParameters` – URL query string (typically built with `QueryParser`), e.g. `"?view=xyz&start_date=2025-01-01"`.
 
-- **Headers**  
-  `Content-Type: application/json`  
-  `Authorization: Bearer <AccessTokenManager.AccessToken>`
+Internally starts `GetAllGeofencesCoroutine`.
 
-- **Parameters**
-  - `onSuccess` – called with raw JSON response on success.
-  - `onError` – called with error message on failure (optional).
-  - `queryParameters` – query string starting with `?` (can be built with `QueryParser`).
-
-If there is no valid access token, logs a message and returns.
-
-## Flight Declaration API
+---
 
 ### `public static void GetAllFlightDeclarations(Action<string> onSuccess, Action<string> onError = null, string queryParameters = "")`
 
-Fetches flight declarations.
+Fetches **all flight declarations** from Argon.
 
-- **URL**  
+- **URL:**  
   `APIEnv.argonURL + "/flight_declaration_ops/flight_declaration" + queryParameters`
+- **Parameters:**
+  - `onSuccess` – called with the raw JSON response body on success.
+  - `onError` – called with `request.error` on failure (optional).
+  - `queryParameters` – optional query string (from `QueryParser` or custom).
 
-Parameters and behaviour mirror `GetAllGeofences`.
+Internally starts `GetAllFlightDeclarationsCoroutine`.
 
-## RID API
+---
 
 ### `public static void GetRIDDataForGivenViewBoundingBox(Action<string> onSuccess, Action<string> onError = null, string queryParameters = "")`
 
-Fetches RID display data for the current view bounding box.
+Fetches **Remote ID (RID) display data** for the current view / bounding box.
 
-- **URL**  
+- **URL:**  
   `APIEnv.argonURL + "/rid/display_data" + queryParameters`
+- **Parameters:**
+  - `onSuccess` – called with the raw JSON response body on success.
+  - `onError` – called with `request.error` on failure (optional).
+  - `queryParameters` – typically encodes the view bounding box or other filters.
 
-Parameters and behaviour mirror the other methods.
+Internally starts `GetRIDDataForGivenViewBoundingBoxCoroutine`.
 
-## Query Helper
+---
 
 ### `public static string QueryParser(string view = "", DateTime? startDate = null, DateTime? endDate = null)`
 
-Builds a query string for the above calls.
+Helper function to build a query string for the GET endpoints.
 
-- Adds `view=<view>` if provided.
-- Adds `start_date=yyyy-MM-dd` and/or `end_date=yyyy-MM-dd` if provided.
-- Returns either:
-  - `""` – if no parameters were provided, or
-  - `"?" + ...` – with `&`-joined parameters.
+- **Parameters:**
+  - `view` – optional view identifier (e.g. map view / bounding box name).
+  - `startDate` – optional start date filter; formatted as `"yyyy-MM-dd"`.
+  - `endDate` – optional end date filter; formatted as `"yyyy-MM-dd"`.
 
-## Usage Example
-```
-    var query = ArgonAPI.QueryParser(
-        view: "current_view",
-        startDate: DateTime.UtcNow.AddDays(-1),
-        endDate: DateTime.UtcNow);
+- **Behaviour:**
+  - Internally uses a `StringBuilder` and a local helper `AddParam(string key, string value)`.
+  - Each parameter is URL-escaped using `Uri.EscapeDataString`.
+  - Parameters are joined with `&`.
+  - Returns:
+    - `""` (empty string) if there are no parameters.
+    - Otherwise `"?" + <paramString>`.
 
-    ArgonAPI.GetAllGeofences(
-        onSuccess: json =>
-        {
-            // process geofences
-        },
-        onError: err =>
-        {
-            Debug.LogError(err);
-        },
-        queryParameters: query);
+- **Example:**
+
+```C#
+  var query = ArgonAPI.QueryParser(
+      view: "current_view",
+      startDate: DateTime.UtcNow.AddDays(-1),
+      endDate: DateTime.UtcNow);
+
+  ArgonAPI.GetAllGeofences(
+      onSuccess: json => { /* parse & update */ },
+      onError: Debug.LogError,
+      queryParameters: query);
 ```
