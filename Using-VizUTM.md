@@ -2,7 +2,7 @@
 VizUTM can be set up and developed without a live UTM backend. If this is the case, there is no need to configure the environment variables. 
 
 # Creating the Project
-Create a new Universal 3D (URP) project from Unity Hub. 
+Create a new Universal 3D (URP) project (Unity 2022) from Unity Hub. 
 You need to then configure the layers in the project. Find the layers drop-down in the top right corner of the editor and choose `Edit layers...`. Add the following layers:
 - User Layer 10: Drone
 - User Layer 11: Geofence
