@@ -2,7 +2,8 @@
 - [[Home]]
 - [[Installing the Plugin]]
 - [[Using VizUTM]]
-- [[Architecture and Implementation]]
+- [[Architecture]]
+- [[Implementation]]
 - [[Extending VizUTM]]
 - Scripting Reference
 	- [[APIEnv]]
