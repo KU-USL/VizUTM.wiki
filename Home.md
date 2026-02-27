@@ -9,4 +9,4 @@ The fastest way to get started is with [Argonium](https://github.com/KU-USL/Argo
 If you wish to start from scratch or add VizUTM to an existing project, start by [[installing the plugin|Installing the Plugin]] and then [[setting up VizUTM|Using VizUTM]]. 
 
 # How to expand functionality?
-You can start by understanding the [[architecture and implementation|Architecture and Implementation]]. You can then check out how to [[extend VizUTM|Extending VizUTM]].
+You can start by understanding the [[architecture|Architecture]] and detailed [[implementation|Implementation]]. You can then check out how to [[extend VizUTM|Extending VizUTM]].
