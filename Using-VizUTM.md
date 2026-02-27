@@ -9,7 +9,7 @@ You need to then configure the layers in the project. Find the layers drop-down 
 - User Layer 12: FlightDeclaration
 
 # Configuring the Scene
-VizUTM was designed with a general 5-step workflow in mind (see [[Architecture and Implementation]] for more info.):
+VizUTM was designed with a general 5-step workflow in mind (see [[Architecture]] and [[Implementation]] for more info.):
 1. Obtain the data from Argon
 2. Parse the data from Argon into a usable format
 3. Convert the geodetic representation into the Cartesian system
